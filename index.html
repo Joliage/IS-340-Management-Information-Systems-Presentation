@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management Information Systems &middot; IS 340</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,900&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deer:#BA8759;
+  --deer-deep:#8A5F36;
+  --deer-dark:#5E3F20;
+  --deer-warm:#CDA074;
+  --gold:#D6A95E;
+  --cream:#F8F1E8;
+  --cream-soft:#EEE2D0;
+  --paper:#FDFAF4;
+  --ink:#2E2114;
+  --ink-soft:#6A5742;
+  --line:#E6D6BE;
+  --code-bg:#2E2114;
+  --code-fg:#F2EAD9;
+  --c-people:#2C7A78;     /* people dimension */
+  --c-org:#B0712F;        /* organization dimension */
+  --c-tech:#5B6FB0;       /* technology dimension */
+  --up:#3E8E5E;
+  --down:#C0552F;
+  --ok:#2E7D4F;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Outfit',sans-serif;background:var(--deer);color:var(--ink);overflow:hidden;}
+#deck{position:fixed;inset:0;}
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;padding:3.8rem 5.2rem 4.8rem;
+  background:radial-gradient(135% 135% at 0% 0%, var(--cream) 0%, var(--paper) 50%), var(--paper);
+  opacity:0;visibility:hidden;transform:translateY(22px) scale(.993);
+  transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1),visibility 0s linear .5s;overflow:hidden;
+}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1),visibility 0s;}
+.slide.active .reveal{animation:rise .65s cubic-bezier(.16,1,.3,1) backwards;}
+.slide.active .reveal:nth-child(1){animation-delay:.05s}
+.slide.active .reveal:nth-child(2){animation-delay:.12s}
+.slide.active .reveal:nth-child(3){animation-delay:.19s}
+.slide.active .reveal:nth-child(4){animation-delay:.26s}
+.slide.active .reveal:nth-child(5){animation-delay:.33s}
+.slide.active .reveal:nth-child(6){animation-delay:.40s}
+@keyframes rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+.slide::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.02'/%3E%3C/svg%3E");}
+
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--deer-deep);font-weight:500;margin-bottom:.9rem;}
+h1{font-family:'Fraunces',serif;font-weight:900;line-height:1.0;letter-spacing:-.02em;color:var(--ink);}
+h2{font-family:'Fraunces',serif;font-weight:600;font-size:2.4rem;line-height:1.07;letter-spacing:-.012em;margin-bottom:1.2rem;color:var(--ink);}
+h3{font-family:'Outfit',sans-serif;font-weight:600;font-size:1.04rem;color:var(--deer-deep);margin-bottom:.5rem;}
+p{font-size:1.02rem;line-height:1.58;color:var(--ink-soft);}
+strong{color:var(--ink);font-weight:600;}
+.slide-head{flex:0 0 auto;margin-bottom:1.4rem;}
+.slide-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;}
+
+footer{position:absolute;left:5.2rem;right:5.2rem;bottom:1.6rem;display:flex;align-items:center;gap:1.3rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--ink-soft);}
+.progress{flex:1 1 auto;height:3px;background:var(--cream-soft);border-radius:99px;overflow:hidden;}
+.progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deer-warm),var(--deer-deep));transition:width .5s cubic-bezier(.16,1,.3,1);}
+.dots{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;max-width:44%;}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--cream-soft);cursor:pointer;transition:.3s;border:none;padding:0;}
+.dot:hover{transform:scale(1.4);background:var(--deer-warm);}
+.dot.on{background:var(--deer-deep);width:18px;}
+.counter{letter-spacing:.18em;color:var(--deer-deep);font-weight:500;white-space:nowrap;}
+.arrow{position:fixed;bottom:1.2rem;z-index:40;width:40px;height:40px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);color:var(--deer-deep);cursor:pointer;font-size:1.05rem;display:grid;place-items:center;transition:.25s;}
+.arrow:hover{background:var(--deer-warm);color:#fff;border-color:var(--deer-warm);transform:translateY(-2px);}
+.arrow.prev{right:5.6rem}.arrow.next{right:3rem}
+.arrow:disabled{opacity:.3;cursor:default;transform:none;background:var(--paper);color:var(--deer-deep);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem;align-items:start;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;align-items:start;}
+.four-col{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;align-items:start;}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.4rem 1.5rem;box-shadow:0 1px 0 rgba(94,63,32,.05),0 16px 38px -26px rgba(94,63,32,.4);}
+.card.tint{background:var(--cream);border-color:var(--cream-soft);}
+.card.up{background:#EAF5EE;border-color:#C3E2CE;}.card.up h3{color:#256B43;}
+.card.down{background:#FAEBE3;border-color:#EFCFBE;}.card.down h3{color:#9E4324;}
+.card.people{background:#E7F3F3;border-color:#BCDFDE;}.card.people h3{color:#1F6361;}
+.card.org{background:#FBF1DE;border-color:#EDD9B4;}.card.org h3{color:#8E6422;}
+.card.tech{background:#ECEEF8;border-color:#CBD2EC;}.card.tech h3{color:#414F86;}
+.card h3{margin-bottom:.6rem;}
+.card p{font-size:.95rem;}
+.card ul{list-style:none;margin-top:.4rem;}
+.card li{font-size:.93rem;line-height:1.5;color:var(--ink-soft);padding-left:1.25rem;position:relative;margin-bottom:.45rem;}
+.card li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:2px;background:var(--deer-warm);transform:rotate(45deg);}
+.card.people li::before{background:var(--c-people);}.card.org li::before{background:var(--c-org);}.card.tech li::before{background:var(--c-tech);}
+.stat-row{display:flex;gap:2.4rem;margin:.4rem 0 .2rem;flex-wrap:wrap;}
+.stat{display:flex;flex-direction:column;}
+.stat b{font-family:'Fraunces',serif;font-weight:900;font-size:2.6rem;line-height:1;color:var(--deer-deep);}
+.stat span{font-size:.8rem;color:var(--ink-soft);margin-top:.3rem;max-width:16ch;}
+.pill{display:inline-flex;align-items:center;gap:.4rem;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.32rem .68rem;border-radius:99px;background:var(--cream-soft);color:var(--deer-deep);font-weight:500;}
+.pill.people{background:rgba(44,122,120,.16);color:#1F6361;}
+.pill.org{background:rgba(176,113,47,.16);color:#8E6422;}
+.pill.tech{background:rgba(91,111,176,.16);color:#414F86;}
+.lead{font-size:1.2rem;line-height:1.55;color:var(--ink);max-width:62ch;}
+ul.clean{list-style:none;}
+ul.clean li{font-size:1rem;line-height:1.5;color:var(--ink-soft);padding-left:1.4rem;position:relative;margin-bottom:.6rem;}
+ul.clean li::before{content:"";position:absolute;left:0;top:.58em;width:7px;height:7px;border-radius:2px;background:var(--deer-warm);transform:rotate(45deg);}
+.note{font-size:.8rem;color:var(--ink-soft);font-style:italic;margin-top:.5rem;}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:.84rem;background:var(--cream);border:1px solid var(--cream-soft);border-radius:6px;padding:.06rem .38rem;color:var(--deer-deep);}
+.quote{border-left:4px solid var(--deer-warm);background:var(--cream);border-radius:0 12px 12px 0;padding:.9rem 1.3rem;font-style:italic;color:var(--ink);font-size:1rem;line-height:1.55;}
+.formula{font-family:'JetBrains Mono',monospace;font-size:.86rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-left:4px solid var(--deer-warm);border-radius:0 12px 12px 0;padding:.85rem 1.3rem;line-height:1.7;}
+
+.demo{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:0;}
+.demo-head{display:flex;align-items:center;gap:.7rem;padding:.6rem 1rem;background:var(--cream);border-bottom:1px solid var(--line);}
+.demo-head .dotrow{display:flex;gap:.4rem;}
+.demo-head .dotrow i{width:11px;height:11px;border-radius:99px;display:block;}
+.demo-head .fname{font-family:'JetBrains Mono',monospace;font-size:.76rem;color:var(--ink-soft);}
+.run-btn{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;letter-spacing:.04em;border:none;background:var(--deer-deep);color:#fff;padding:.42rem .9rem;border-radius:8px;cursor:pointer;transition:.2s;}
+.run-btn:hover{background:var(--deer-warm);transform:translateY(-1px);}
+.code{font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.5;background:var(--code-bg);color:var(--code-fg);padding:1rem 1.2rem;overflow:auto;white-space:pre;flex:1 1 auto;min-height:0;}
+.code .c{color:#a9906c;font-style:italic;}.code .k{color:#E3BE7A;}.code .s{color:#A7D7B0;}.code .n{color:#F0C98A;}.code .f{color:#9CC9D9;}
+.out{font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.5;background:#241a10;color:#F2EAD9;border-top:1px solid #463813;padding:.85rem 1.2rem;max-height:170px;overflow:auto;white-space:pre-wrap;}
+.out .ok{color:#7FCF9C;}.out .muted{color:#a9906c;}.out .hl{color:#F0C98A;font-weight:700;}
+canvas.plot{background:#fff;border-radius:8px;max-width:100%;touch-action:none;}
+
+.table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.45rem;}
+.table th{text-align:left;font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--deer-deep);padding:.5rem .7rem;border-bottom:2px solid var(--cream-soft);}
+.table td{padding:.46rem .7rem;border-bottom:1px solid var(--line);color:var(--ink-soft);}
+.table tr:last-child td{border-bottom:none;}
+.table td.mono{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--ink);}
+
+.title-slide{justify-content:center;}
+.title-slide h1{font-size:4.4rem;}
+.title-slide .meta{margin-top:2rem;display:flex;gap:2.2rem;flex-wrap:wrap;}
+.title-slide .meta div{display:flex;flex-direction:column;gap:.2rem;}
+.title-slide .meta .lab{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--deer-deep);}
+.title-slide .meta .val{font-size:1rem;color:var(--ink);font-weight:500;}
+.title-deco{position:absolute;right:4.5rem;top:50%;transform:translateY(-50%);width:300px;height:300px;opacity:.95;}
+
+@media (max-width:1100px){.slide{padding:2.8rem 2.6rem 4.4rem;}footer{left:2.6rem;right:2.6rem;}.title-slide h1{font-size:3rem;}.title-deco{display:none;}}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<section class="slide title-slide">
+  <div class="slide-body">
+    <div class="eyebrow reveal">IS 340 &middot; St. Cloud State University</div>
+    <h1 class="reveal">Management<br>Information Systems</h1>
+    <p class="lead reveal" style="margin-top:1.4rem;">How information systems run and transform business &mdash; the whole course, from the people-organization-technology lens to competitive strategy, databases, security, and enterprise systems, with an interactive strategy analyzer you can run on the slides.</p>
+    <div class="meta reveal">
+      <div><span class="lab">Student</span><span class="val">Naomie Bambara</span></div>
+      <div><span class="lab">Course</span><span class="val">IS 340 &middot; Intro to MIS</span></div>
+      <div><span class="lab">Field</span><span class="val">Management Information Systems</span></div>
+      <div><span class="lab">Scope</span><span class="val">12 chapters &middot; interactive</span></div>
+    </div>
+  </div>
+  <svg class="title-deco reveal" viewBox="0 0 200 200" fill="none">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CDA074"/><stop offset="1" stop-color="#8A5F36"/></linearGradient></defs>
+    <!-- people-org-tech venn-ish motif -->
+    <circle cx="80" cy="78" r="48" fill="rgba(44,122,120,.16)" stroke="#2C7A78" stroke-width="1.6"/>
+    <circle cx="120" cy="78" r="48" fill="rgba(176,113,47,.14)" stroke="#B0712F" stroke-width="1.6"/>
+    <circle cx="100" cy="120" r="48" fill="rgba(91,111,176,.14)" stroke="#5B6FB0" stroke-width="1.6"/>
+    <text x="62" y="70" text-anchor="middle" font-family="Outfit" font-size="9" font-weight="700" fill="#1F6361">PEOPLE</text>
+    <text x="140" y="70" text-anchor="middle" font-family="Outfit" font-size="8" font-weight="700" fill="#8E6422">ORG</text>
+    <text x="100" y="142" text-anchor="middle" font-family="Outfit" font-size="8" font-weight="700" fill="#414F86">TECH</text>
+    <circle cx="100" cy="92" r="5" fill="url(#g1)"/>
+    <text x="100" y="190" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6A5742" letter-spacing="1.5">an information system</text>
+  </svg>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 1 &middot; the foundation</div>
+    <h2 class="reveal">What exactly is an information system?</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>An information system collects, processes, stores, and distributes information to support decisions and control in an organization. It turns raw <strong>data</strong> into useful <strong>information</strong> through three activities:</p>
+        <div class="formula reveal" style="margin-top:.9rem;">INPUT &rarr; PROCESSING &rarr; OUTPUT<br><span style="color:var(--ink-soft);font-size:.78rem;">(with feedback looping back to refine the input)</span></div>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Data vs. information</h3>
+          <ul>
+            <li><strong>Data</strong> &mdash; raw facts (a list of sales transactions)</li>
+            <li><strong>Information</strong> &mdash; data shaped into something meaningful and useful (this quarter's sales by region)</li>
+          </ul>
+          <p style="font-size:.95rem;margin-top:.6rem;">An information system is more than the technology &mdash; it's the combination of people, organizational processes, and technology working together. That three-part lens is the next slide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 1 &middot; the central lens of the course</div>
+    <h2 class="reveal">People, organization, technology</h2>
+  </div>
+  <div class="slide-body">
+    <div class="three-col reveal">
+      <div class="card people">
+        <h3>People</h3>
+        <p style="font-size:.94rem;">The managers, knowledge workers, and end users &mdash; plus their training, attitudes, and support. Systems fail most often for <em>people</em> reasons.</p>
+      </div>
+      <div class="card org">
+        <h3>Organization</h3>
+        <p style="font-size:.94rem;">Business processes, culture, politics, structure, and the functional areas. Technology must fit how the organization actually works.</p>
+      </div>
+      <div class="card tech">
+        <h3>Technology</h3>
+        <p style="font-size:.94rem;">Hardware, software, data management, and networking &mdash; the infrastructure platform on which everything runs.</p>
+      </div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.3rem;">Every information-systems problem &mdash; and every solution &mdash; has all three dimensions. Diagnosing which dimension a problem really lives in is the skill the course keeps returning to.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapters 1 &amp; 12 &middot; the method</div>
+    <h2 class="reveal">A four-step approach to problems</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>The same four steps solve a business problem and build an information system (where the first three are <strong>systems analysis</strong>):</p>
+        <ul class="clean" style="margin-top:.8rem;">
+          <li><strong>1. Define</strong> &amp; understand the problem</li>
+          <li><strong>2. Develop</strong> alternative solutions</li>
+          <li><strong>3. Choose</strong> the best solution</li>
+          <li><strong>4. Implement</strong> the solution</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>The course at a glance</h3>
+          <p style="font-size:.93rem;">Twelve chapters, building from foundations to applications:</p>
+          <ul style="font-size:.9rem;">
+            <li><strong>1&ndash;2</strong> IS fundamentals &amp; e-business</li>
+            <li><strong>3&ndash;4</strong> Competitive strategy &amp; ethics</li>
+            <li><strong>5&ndash;7</strong> Infrastructure, databases, networks</li>
+            <li><strong>8&ndash;9</strong> Security &amp; enterprise applications</li>
+            <li><strong>11&ndash;12</strong> Decision making &amp; building systems</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 1 &middot; why this course matters</div>
+    <h2 class="reveal">Information systems and your career</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>Investing in information technology pays off only when paired with the right business model, processes, culture, and decisions. The course's objectives, in one line: understand <strong>how systems work, how business uses them, and how they solve problems</strong>.</p>
+        <div class="quote" style="margin-top:.9rem;">Six strategic business objectives drive IS investment: operational excellence; new products and services; customer/supplier intimacy; better decision making; competitive advantage; and day-to-day survival.</div>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Skills this course builds</h3>
+          <ul>
+            <li>Reading a business problem through the <strong>people-org-tech</strong> lens</li>
+            <li>Analyzing an industry with <strong>Porter's framework</strong></li>
+            <li>Understanding <strong>databases, networks, and security</strong> well enough to ask the right questions</li>
+            <li>Evaluating <strong>enterprise systems</strong> and decision-support tools</li>
+          </ul>
+          <p class="note">MIS sits at the intersection of business and technology &mdash; valuable in nearly every career, not just IT.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 2 &middot; e-business</div>
+    <h2 class="reveal">Systems for different levels of a business</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>Every business performs four functions &mdash; <strong>manufacturing/production, sales/marketing, finance/accounting,</strong> and <strong>human resources</strong> &mdash; and serves three management levels with different systems:</p>
+        <ul class="clean" style="margin-top:.8rem;">
+          <li><strong>TPS</strong> &mdash; Transaction Processing Systems for operational staff (payroll, orders)</li>
+          <li><strong>MIS &amp; DSS</strong> &mdash; for middle managers (reports, what-if analysis)</li>
+          <li><strong>ESS</strong> &mdash; Executive Support Systems for senior strategy</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Tying it together</h3>
+          <ul>
+            <li><strong>Enterprise applications</strong> span all levels &mdash; ERP, SCM, CRM, KMS</li>
+            <li><strong>Intranets &amp; extranets</strong> connect employees, suppliers, and partners</li>
+            <li><strong>Collaboration</strong> tools and a strong <strong>information-systems function</strong> make it all work</li>
+          </ul>
+          <p class="note">E-business uses digital technology to execute a firm's core processes; e-commerce is the buying/selling slice of it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 2 &middot; working together</div>
+    <h2 class="reveal">Collaboration &amp; social business</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>Collaboration &mdash; working with others toward shared goals &mdash; has become essential as work grows more interdependent and global. It pays off in productivity, quality, innovation, and customer service.</p>
+        <div class="quote" style="margin-top:.9rem;">Successful collaboration needs more than technology: a supportive <strong>culture</strong> and <strong>business processes</strong> have to be in place too &mdash; the people and organization dimensions again.</div>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>The tools, low to high presence</h3>
+          <ul>
+            <li><strong>Email &amp; messaging</strong> &mdash; everyday async communication</li>
+            <li><strong>Wikis</strong> &mdash; shared, editable knowledge</li>
+            <li><strong>Enterprise social networking</strong> &mdash; ABB-style internal networks</li>
+            <li><strong>Collaboration suites</strong> &mdash; Microsoft 365, Google Workspace, video conferencing</li>
+          </ul>
+          <p class="note">Tools are chosen along two axes: space (co-located vs. remote) and time (same vs. different).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Interactive program &middot; Chapter 3 &middot; the signature MIS framework</div>
+    <h2 class="reveal">Porter's Five Forces analyzer</h2>
+  </div>
+  <div class="slide-body">
+    <div class="demo reveal" style="max-height:75vh;">
+      <div class="demo-head">
+        <div class="dotrow"><i style="background:#CDA074"></i><i style="background:#2C7A78"></i><i style="background:#5B6FB0"></i></div>
+        <span class="fname">five_forces.js &middot; rate each force, or load an industry</span>
+        <span style="margin-left:auto;display:flex;gap:.4rem;">
+          <button class="run-btn" onclick="loadIndustry('airline')" style="background:#8A5F36;">Airlines</button>
+          <button class="run-btn" onclick="loadIndustry('pharma')" style="background:#8A5F36;">Pharma</button>
+          <button class="run-btn" onclick="loadIndustry('reset')">Reset</button>
+        </span>
+      </div>
+      <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:0;flex:1 1 auto;min-height:0;">
+        <div style="padding:1rem 1.1rem;background:#fff;display:flex;flex-direction:column;gap:.5rem;overflow:auto;">
+          <div id="ff-sliders"></div>
+        </div>
+        <div style="padding:.8rem;background:var(--cream);border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;">
+          <canvas id="ffcanvas" class="plot" width="300" height="240"></canvas>
+          <div id="ff-out" style="font-size:.85rem;line-height:1.5;color:var(--ink-soft);margin-top:.5rem;text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Under the hood</div>
+    <h2 class="reveal">How the analyzer scores an industry</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col" style="grid-template-columns:1.1fr .9fr;">
+      <div class="demo reveal" style="max-height:60vh;">
+        <div class="demo-head">
+          <div class="dotrow"><i style="background:#CDA074"></i><i style="background:#2C7A78"></i><i style="background:#5B6FB0"></i></div>
+          <span class="fname">five_forces.js</span>
+        </div>
+        <div class="code" id="ffcode"></div>
+      </div>
+      <div class="reveal">
+        <p>Each of the five forces is rated 1 (weak, favorable) to 5 (strong, threatening). The average pressure maps to an <strong>industry attractiveness</strong> score:</p>
+        <div class="formula" style="margin:.6rem 0;">attractiveness = 100 &times; (1 &minus; (avg &minus; 1) / 4)</div>
+        <ul class="clean" style="margin-top:.8rem;">
+          <li>All forces weak &rarr; <strong>100</strong> (very attractive)</li>
+          <li>All forces strong &rarr; <strong>0</strong> (hostile)</li>
+        </ul>
+        <p class="note">Strong forces squeeze profit potential; weak forces leave room to earn returns. The pentagon plot shows the shape of competitive pressure at a glance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 3 &middot; the five forces</div>
+    <h2 class="reveal">What the five forces are</h2>
+  </div>
+  <div class="slide-body">
+    <div class="three-col reveal">
+      <div class="card"><h3>Traditional competitors</h3><p style="font-size:.92rem;">Rivals in your market space, constantly devising new products, efficiencies, and switching costs.</p></div>
+      <div class="card"><h3>New market entrants</h3><p style="font-size:.92rem;">Threat depends on barriers to entry &mdash; low for restaurants, high for microchips.</p></div>
+      <div class="card"><h3>Substitute products</h3><p style="font-size:.92rem;">Alternatives customers can switch to if your prices climb &mdash; streaming vs. CDs.</p></div>
+      <div class="card"><h3>Customers</h3><p style="font-size:.92rem;">Bargaining power &mdash; can buyers easily switch, or force you to compete on price?</p></div>
+      <div class="card"><h3>Suppliers</h3><p style="font-size:.92rem;">Bargaining power &mdash; few suppliers means more leverage over your costs.</p></div>
+      <div class="card tint"><h3>The IS angle</h3><p style="font-size:.92rem;">Information systems are a key way firms <strong>respond</strong> to these forces &mdash; cutting costs, raising switching costs, and differentiating.</p></div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 3 &middot; responding with IS</div>
+    <h2 class="reveal">Four strategies &amp; the value chain</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <h3>Four competitive strategies</h3>
+        <div class="card tint">
+          <ul>
+            <li><strong>Low-cost leadership</strong> &mdash; lowest operational costs (Walmart's inventory systems)</li>
+            <li><strong>Product differentiation</strong> &mdash; new products/services or mass customization</li>
+            <li><strong>Focus on market niche</strong> &mdash; serve a narrow target better via focused data</li>
+            <li><strong>Strengthen customer/supplier intimacy</strong> &mdash; raise switching costs &amp; loyalty</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reveal">
+        <h3>The value chain model</h3>
+        <p style="font-size:.95rem;">Highlights where IS adds the most value &mdash; the specific <strong>primary activities</strong> (inbound logistics, operations, sales, service) and <strong>support activities</strong> (infrastructure, HR, technology, procurement) most directly creating value for the customer.</p>
+        <p class="note">Find the activities where a system gives the biggest competitive edge, then target them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 3 &middot; the Internet changes everything</div>
+    <h2 class="reveal">How the Internet reshapes the forces</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>The Internet can <strong>erode</strong> a firm's competitive position by lowering barriers and shifting power to customers &mdash; but it also creates new opportunities:</p>
+        <ul class="clean" style="margin-top:.8rem;">
+          <li>Lowers <strong>barriers to entry</strong> &mdash; anyone can launch a storefront</li>
+          <li>Makes <strong>price comparison</strong> trivial &mdash; raising buyer power</li>
+          <li>Enables new <strong>substitutes</strong> and digital products</li>
+          <li>Widens geographic markets for everyone at once</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>The network economy</h3>
+          <ul>
+            <li><strong>Network effects</strong> &mdash; a product gains value as more people use it (more is better)</li>
+            <li><strong>Switching costs</strong> &mdash; well-designed systems make leaving expensive, locking in customers</li>
+            <li><strong>Synergies &amp; core competencies</strong> &mdash; IS ties business units together and amplifies what a firm does best</li>
+          </ul>
+          <p class="note">Smart firms use IS to turn the Internet from a threat into a moat.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Interactive program &middot; Chapter 1 lens</div>
+    <h2 class="reveal">Diagnose the dimension</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col" style="grid-template-columns:1.05fr .95fr;">
+      <div class="demo reveal" style="max-height:66vh;">
+        <div class="demo-head">
+          <div class="dotrow"><i style="background:#CDA074"></i><i style="background:#2C7A78"></i><i style="background:#5B6FB0"></i></div>
+          <span class="fname">dimension_classifier.js &middot; click a factor</span>
+        </div>
+        <div style="padding:1rem 1.1rem;background:#fff;flex:1 1 auto;overflow:auto;">
+          <p style="font-size:.85rem;color:var(--ink-soft);margin-bottom:.6rem;">A new system is failing. Click each factor to sort it into the dimension it belongs to &mdash; the first step of the four-step method.</p>
+          <div id="pot-chips" style="display:flex;flex-wrap:wrap;gap:.45rem;"></div>
+        </div>
+        <div class="out" id="pot-out" style="max-height:90px;"><span class="muted">// click factors above to classify them</span></div>
+      </div>
+      <div class="reveal">
+        <div class="three-col" style="grid-template-columns:1fr;gap:.7rem;">
+          <div class="card people" style="padding:.8rem 1rem;"><h3 style="margin-bottom:.2rem;">People <span id="pc-people" style="font-family:JetBrains Mono;font-size:.8rem;">0</span></h3><p style="font-size:.82rem;">training, attitudes, skills, support</p></div>
+          <div class="card org" style="padding:.8rem 1rem;"><h3 style="margin-bottom:.2rem;">Organization <span id="pc-org" style="font-family:JetBrains Mono;font-size:.8rem;">0</span></h3><p style="font-size:.82rem;">processes, politics, culture, rules</p></div>
+          <div class="card tech" style="padding:.8rem 1rem;"><h3 style="margin-bottom:.2rem;">Technology <span id="pc-tech" style="font-family:JetBrains Mono;font-size:.8rem;">0</span></h3><p style="font-size:.82rem;">hardware, software, data, networks</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 4 &middot; privacy &amp; responsibility</div>
+    <h2 class="reveal">Ethics in the information age</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <h3>Basic concepts</h3>
+        <div class="card tint">
+          <ul>
+            <li><strong>Responsibility</strong> &mdash; accepting the costs and consequences of your decisions</li>
+            <li><strong>Accountability</strong> &mdash; mechanisms to identify who is responsible</li>
+            <li><strong>Liability</strong> &mdash; legal recovery for damages done</li>
+          </ul>
+        </div>
+        <p class="note" style="margin-top:.6rem;">Five candidate ethical principles help analyze hard cases: the Golden Rule, Kant's Categorical Imperative, the Slippery-Slope rule, Utilitarian principle, and the Risk-Aversion principle.</p>
+      </div>
+      <div class="reveal">
+        <h3>Privacy &amp; the FIP</h3>
+        <p style="font-size:.95rem;">Privacy is the claim to be left alone, free of surveillance. <strong>Fair Information Practices</strong> govern how data is collected and used &mdash; with consent, transparency, and accountability.</p>
+        <p style="font-size:.95rem;margin-top:.6rem;">Modern challenges: cookies and web beacons, behavioral targeting, and the trade-off between personalization and surveillance. Property rights cover trade secrets, copyright, and patents.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 5 &middot; the platform</div>
+    <h2 class="reveal">IT infrastructure and the cloud</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>IT infrastructure is the shared technology platform for the whole firm &mdash; five components working together:</p>
+        <ul class="clean" style="margin-top:.7rem;font-size:.96rem;">
+          <li><strong>Hardware</strong> &mdash; clients, servers, mobile devices</li>
+          <li><strong>Software</strong> &mdash; system &amp; application</li>
+          <li><strong>Data management</strong> &mdash; storing and organizing data</li>
+          <li><strong>Networking</strong> &amp; telecommunications</li>
+          <li><strong>Technology services</strong> &mdash; people &amp; expertise to run it</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tech">
+          <h3>Cloud computing</h3>
+          <p style="font-size:.94rem;">On-demand computing resources over the Internet, in three service models:</p>
+          <ul>
+            <li><strong>IaaS</strong> &mdash; infrastructure (servers, storage)</li>
+            <li><strong>PaaS</strong> &mdash; platform to build apps on</li>
+            <li><strong>SaaS</strong> &mdash; software delivered as a service</li>
+          </ul>
+          <p class="note">Plus the mobile platform, virtualization, green computing, and edge devices &mdash; the trends reshaping infrastructure.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 6 &middot; managing data</div>
+    <h2 class="reveal">From DBMS to big data</h2>
+  </div>
+  <div class="slide-body">
+    <div class="three-col reveal">
+      <div class="card tech">
+        <h3>The DBMS</h3>
+        <p style="font-size:.92rem;">A <strong>database management system</strong> separates the logical view from the physical storage, eliminating redundancy and inconsistency. SQL is the standard query language.</p>
+      </div>
+      <div class="card tech">
+        <h3>Design &amp; normalization</h3>
+        <p style="font-size:.92rem;">Good design uses an <strong>entity-relationship diagram</strong> and <strong>normalization</strong> to split data into clean, non-redundant tables linked by keys.</p>
+      </div>
+      <div class="card tech">
+        <h3>Big data &amp; analytics</h3>
+        <p style="font-size:.92rem;">Data warehouses, data marts, Hadoop, in-memory computing, and analytic platforms turn huge volumes of data into business intelligence.</p>
+      </div>
+    </div>
+    <div class="card tint reveal" style="margin-top:1.3rem;">
+      <h3>Why managers care</h3>
+      <p style="font-size:.96rem;">Data is only an asset when it's accurate, consistent, and accessible. A sound <strong>information policy</strong>, data governance, and data-quality assurance are what make the analytics of later chapters trustworthy. The next slide lets you query a sample database directly.</p>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Interactive program &middot; Chapter 6 &middot; query a database</div>
+    <h2 class="reveal">The relational query visualizer</h2>
+  </div>
+  <div class="slide-body">
+    <div class="demo reveal" style="max-height:75vh;">
+      <div class="demo-head">
+        <div class="dotrow"><i style="background:#CDA074"></i><i style="background:#2C7A78"></i><i style="background:#5B6FB0"></i></div>
+        <span class="fname">query.js &middot; filter and aggregate the PART table</span>
+        <span style="margin-left:auto;display:flex;gap:.4rem;">
+          <button class="run-btn" onclick="qMode('all')">SELECT *</button>
+          <button class="run-btn" onclick="qMode('where')" style="background:#2C7A78;">WHERE price&lt;</button>
+          <button class="run-btn" onclick="qMode('group')" style="background:#5B6FB0;">GROUP BY supplier</button>
+        </span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:0;flex:1 1 auto;min-height:0;">
+        <div style="padding:.7rem 1rem;background:#fff;overflow:auto;">
+          <div id="q-sql" style="font-family:JetBrains Mono,monospace;font-size:.8rem;color:var(--deer-deep);background:var(--cream);border-radius:8px;padding:.5rem .8rem;margin-bottom:.6rem;">SELECT * FROM part;</div>
+          <div id="q-control" style="margin-bottom:.5rem;"></div>
+          <table class="table" id="q-table" style="font-size:.82rem;"></table>
+          <div id="q-note" style="font-size:.8rem;color:var(--ink-soft);margin-top:.5rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 7 &middot; connectivity</div>
+    <h2 class="reveal">Telecommunications, the Internet &amp; wireless</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <h3>How the Internet works</h3>
+        <p style="font-size:.95rem;">Networks use the <strong>client/server</strong> model and packet switching, all speaking <strong>TCP/IP</strong> &mdash; the universal protocol that lets different networks interconnect.</p>
+        <ul class="clean" style="margin-top:.6rem;font-size:.93rem;">
+          <li><strong>Domain names &amp; DNS</strong> translate names to addresses</li>
+          <li><strong>ISPs, broadband, fiber</strong> provide access</li>
+          <li>The <strong>Web</strong> rides on top via HTTP, HTML, and URLs</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tech">
+          <h3>Wireless &amp; the convergence</h3>
+          <ul>
+            <li><strong>Convergence</strong> &mdash; voice and data merge onto one digital network</li>
+            <li><strong>Cellular, Wi-Fi, Bluetooth</strong> connect devices everywhere</li>
+            <li><strong>RFID &amp; the Internet of Things</strong> link physical objects to the network</li>
+          </ul>
+          <p class="note">Ubiquitous connectivity is what makes mobile commerce, remote work, and real-time supply chains possible.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 8 &middot; threats &amp; safeguards</div>
+    <h2 class="reveal">Defending the information system</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <div class="card down">
+          <h3>The threats</h3>
+          <ul>
+            <li><strong>Malware</strong> &mdash; viruses, worms, Trojan horses, ransomware</li>
+            <li><strong>Hackers</strong> &mdash; spoofing, sniffing, denial-of-service</li>
+            <li><strong>Social engineering</strong> &mdash; phishing, pretexting</li>
+            <li><strong>Insiders</strong> &mdash; employee error and misuse</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="card up">
+          <h3>The safeguards</h3>
+          <ul>
+            <li><strong>Identity management</strong> &amp; strong authentication (MFA, biometrics)</li>
+            <li><strong>Firewalls, IDS, antivirus,</strong> and encryption</li>
+            <li><strong>Access controls</strong> and security policies (AUP)</li>
+            <li><strong>Business continuity</strong> &amp; disaster recovery planning</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.2rem;">Security is a business decision, not just a technical one: firms weigh the cost of controls against the value of the assets and the risk &mdash; and a single weak link (often a person) can undo strong technology.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 9 &middot; enterprise applications</div>
+    <h2 class="reveal">Operational excellence &amp; customer intimacy</h2>
+  </div>
+  <div class="slide-body">
+    <div class="four-col reveal">
+      <div class="card"><h3>ERP</h3><p style="font-size:.9rem;">Enterprise systems: integrated modules on a common database, so information from one process is instantly available to all.</p></div>
+      <div class="card"><h3>SCM</h3><p style="font-size:.9rem;">Supply Chain Management links suppliers and distributors to reduce cost and speed the flow of goods.</p></div>
+      <div class="card"><h3>CRM</h3><p style="font-size:.9rem;">Customer Relationship Management unifies customer data to boost sales, service, and retention.</p></div>
+      <div class="card"><h3>KMS</h3><p style="font-size:.9rem;">Knowledge Management Systems capture and distribute an organization's expertise.</p></div>
+    </div>
+    <div class="card tint reveal" style="margin-top:1.3rem;">
+      <h3>The payoff and the catch</h3>
+      <p style="font-size:.96rem;">Enterprise applications promise a single, consistent view of the business and big efficiency gains &mdash; but they're costly, demand <strong>process change</strong>, and succeed only when the people and organization dimensions are managed, not just the technology.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 9&ndash;10 &middot; operational excellence</div>
+    <h2 class="reveal">Supply chains and customer relationships</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Supply Chain Management (SCM)</h3>
+          <p style="font-size:.94rem;">Coordinates the flow of materials, information, and payments from suppliers to customers. The goal: the right product, in the right place, at the right time, at lowest cost.</p>
+          <ul>
+            <li>Fights the <strong>bullwhip effect</strong> &mdash; demand distortion up the chain</li>
+            <li>Moves firms from push (build-to-stock) to <strong>pull</strong> (build-to-order)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Customer Relationship Management (CRM)</h3>
+          <p style="font-size:.94rem;">Captures and unifies every customer interaction to lift sales, service, and loyalty.</p>
+          <ul>
+            <li><strong>Operational CRM</strong> &mdash; sales force, service, marketing automation</li>
+            <li><strong>Analytical CRM</strong> &mdash; mining customer data for insight (lifetime value, churn)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.1rem;">Both are enterprise applications: powerful, but they demand process change and clean data &mdash; technology alone never delivers the payoff.</div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Digital markets</div>
+    <h2 class="reveal">E-commerce and digital goods</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>Digital markets reduce <strong>information asymmetry</strong>, search costs, and transaction costs &mdash; reshaping how firms reach customers. Three broad types of e-commerce:</p>
+        <ul class="clean" style="margin-top:.7rem;">
+          <li><strong>B2C</strong> &mdash; business to consumer (Amazon)</li>
+          <li><strong>B2B</strong> &mdash; business to business (the largest by volume)</li>
+          <li><strong>C2C</strong> &mdash; consumer to consumer (eBay, marketplaces)</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Why digital goods are different</h3>
+          <p style="font-size:.94rem;">For products that can be delivered as data &mdash; music, software, streaming &mdash; the <strong>marginal cost of another copy is nearly zero</strong>, the cost of inventory and distribution collapses, and pricing follows entirely new rules.</p>
+          <p style="font-size:.94rem;margin-top:.6rem;">Revenue models range from advertising and subscription to transaction fees, freemium, and affiliate &mdash; each enabled by the underlying information systems.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 11 &middot; decisions &amp; knowledge</div>
+    <h2 class="reveal">Improving decision making</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <h3>Types of decisions</h3>
+        <div class="card tint">
+          <ul>
+            <li><strong>Unstructured</strong> &mdash; senior managers, novel judgment calls</li>
+            <li><strong>Structured</strong> &mdash; operational, routine, repeatable</li>
+            <li><strong>Semistructured</strong> &mdash; middle managers, a mix of both</li>
+          </ul>
+          <p style="font-size:.92rem;margin-top:.5rem;">The process runs: intelligence &rarr; design &rarr; choice &rarr; implementation.</p>
+        </div>
+      </div>
+      <div class="reveal">
+        <h3>Business intelligence</h3>
+        <p style="font-size:.95rem;">BI infrastructure turns data into insight &mdash; data warehouses, OLAP, data mining, dashboards. Improving hundreds of thousands of <em>small</em> decisions adds up to large annual value.</p>
+        <p class="note">The value of better decision making is measurable &mdash; and it's why the data and database work of earlier chapters matters.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 11 &middot; intelligent techniques</div>
+    <h2 class="reveal">Knowledge management &amp; AI at work</h2>
+  </div>
+  <div class="slide-body">
+    <div class="three-col reveal">
+      <div class="card"><h3>Knowledge management</h3><p style="font-size:.92rem;">KMS capture, store, and share an organization's <strong>explicit</strong> and <strong>tacit</strong> knowledge so expertise isn't lost when people leave.</p></div>
+      <div class="card"><h3>Intelligent techniques</h3><p style="font-size:.92rem;">Expert systems, machine learning, neural networks, and genetic algorithms tackle problems too complex for fixed rules.</p></div>
+      <div class="card"><h3>Decision support</h3><p style="font-size:.92rem;">DSS, dashboards, and group systems put analytics in front of managers for semistructured and unstructured decisions.</p></div>
+    </div>
+    <div class="card tint reveal" style="margin-top:1.3rem;">
+      <h3>From data to wisdom</h3>
+      <p style="font-size:.96rem;">The arc of the course's back half: well-managed <strong>data</strong> (Ch6) becomes <strong>information</strong>, which intelligent techniques turn into actionable <strong>knowledge</strong> &mdash; improving the millions of decisions that, in aggregate, define a firm's performance.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">Chapter 12 &middot; building systems</div>
+    <h2 class="reveal">From problem to working system</h2>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div class="reveal">
+        <p>New systems are built as <strong>solutions to problems</strong>, using the same four steps &mdash; the first three being <em>systems analysis</em>, the fourth <em>systems design</em> and delivery:</p>
+        <ul class="clean" style="margin-top:.7rem;">
+          <li>Define the problem &amp; requirements</li>
+          <li>Develop alternative solutions</li>
+          <li>Choose &amp; justify the best one</li>
+          <li>Implement: build, test, convert, maintain</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="card tint">
+          <h3>Ways to build</h3>
+          <ul>
+            <li><strong>SDLC</strong> &mdash; the structured, sequential lifecycle</li>
+            <li><strong>Prototyping</strong> &mdash; quick iterative models</li>
+            <li><strong>End-user development, packages, outsourcing</strong></li>
+            <li><strong>Agile / RAD</strong> &mdash; fast, incremental delivery</li>
+          </ul>
+          <p class="note">Conversion strategies &mdash; parallel, direct cutover, pilot, phased &mdash; manage the risk of going live.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">The thread through every chapter</div>
+    <h2 class="reveal">Technology serves the business, not the reverse</h2>
+  </div>
+  <div class="slide-body">
+    <div class="reveal">
+      <p class="lead">Across twelve chapters, one message holds: an information system is only as good as the <strong>business value</strong> it delivers &mdash; and that always depends on people and organization as much as technology.</p>
+    </div>
+    <div class="three-col reveal" style="margin-top:1.2rem;">
+      <div class="card people"><h3>People</h3><p style="font-size:.93rem;">Training, buy-in, and skills decide whether a system is actually used.</p></div>
+      <div class="card org"><h3>Organization</h3><p style="font-size:.93rem;">Processes, strategy, and culture decide whether a system fits the business.</p></div>
+      <div class="card tech"><h3>Technology</h3><p style="font-size:.93rem;">Infrastructure, data, and security make the capability possible in the first place.</p></div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.3rem;">From Porter's forces to ERP to systems analysis, the manager's job is the same: align the three dimensions so the technology produces a real competitive and operational advantage.</div>
+  </div>
+</section>
+<section class="slide">
+  <div class="slide-head">
+    <div class="eyebrow reveal">The course in one view</div>
+    <h2 class="reveal">Twelve chapters, one framework</h2>
+  </div>
+  <div class="slide-body">
+    <div class="reveal" style="display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem 2.2rem;">
+      <div><p><strong>Foundations (1&ndash;2).</strong> What information systems are, the people-org-tech lens, the four-step method, and systems across business functions and levels.</p></div>
+      <div><p><strong>Strategy &amp; ethics (3&ndash;4).</strong> Porter's five forces, four competitive strategies, the value chain, and the five moral dimensions of IS.</p></div>
+      <div><p><strong>Technology platform (5&ndash;7).</strong> IT infrastructure and the cloud, relational databases, and converging networks.</p></div>
+      <div><p><strong>Security &amp; enterprise apps (8&ndash;9).</strong> Protecting systems, and ERP, SCM, CRM, and KMS for operational excellence.</p></div>
+      <div><p><strong>Decisions &amp; building (11&ndash;12).</strong> Decision types, business intelligence, and the systems-development lifecycle.</p></div>
+      <div><p><strong>Interactive throughout.</strong> The Five Forces analyzer and the dimension classifier let anyone explore the course's core frameworks, live.</p></div>
+    </div>
+    <div class="quote reveal" style="margin-top:1.4rem;">Management Information Systems is ultimately about one judgment: how to combine people, organization, and technology so information creates real value for a business.</div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+<footer>
+  <span class="counter" id="counter">01 / 27</span>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="dots" id="dots"></div>
+</footer>
+<button class="arrow prev" id="prev" aria-label="Previous">&#8249;</button>
+<button class="arrow next" id="next" aria-label="Next">&#8250;</button>
+
+<script>
+/* ---------------- syntax highlighter (display only) ---------------- */
+function hl(code){
+  code=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return code.split('\n').map(line=>{
+    if(/^\s*\/\//.test(line))return '<span class="c">'+line+'</span>';
+    let out='',i=0;
+    while(i<line.length){
+      const rest=line.slice(i);let m;
+      if(m=rest.match(/^\/\/.*/)){out+='<span class="c">'+m[0]+'</span>';break;}
+      if(m=rest.match(/^'[^']*'/)){out+='<span class="s">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^`[^`]*`/)){out+='<span class="s">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^"[^"]*"/)){out+='<span class="s">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^\b(function|const|let|var|for|while|if|else|return|new|of|in|map|reduce|Object|Math)\b/)){out+='<span class="k">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^\b\d+(\.\d+)?\b/)){out+='<span class="n">'+m[0]+'</span>';i+=m[0].length;continue;}
+      if(m=rest.match(/^[a-zA-Z_]\w*(?=\s*\()/)){out+='<span class="f">'+m[0]+'</span>';i+=m[0].length;continue;}
+      out+=line[i];i++;
+    }
+    return out;
+  }).join('\n');
+}
+function setCode(id,src){const el=document.getElementById(id);if(el)el.innerHTML=hl(src.trim());}
+
+/* ============== PROGRAM 1: PORTER'S FIVE FORCES ============== */
+const FORCES=[
+  {id:'rivalry',     label:'Competitive rivalry'},
+  {id:'newEntrants', label:'Threat of new entrants'},
+  {id:'substitutes', label:'Threat of substitutes'},
+  {id:'buyerPower',  label:'Buyer bargaining power'},
+  {id:'supplierPower',label:'Supplier bargaining power'},
+];
+let FF={rivalry:3,newEntrants:3,substitutes:3,buyerPower:3,supplierPower:3};
+const INDUSTRIES={
+  airline:{rivalry:5,newEntrants:3,substitutes:4,buyerPower:4,supplierPower:4},
+  pharma: {rivalry:2,newEntrants:1,substitutes:2,buyerPower:2,supplierPower:3},
+  reset:  {rivalry:3,newEntrants:3,substitutes:3,buyerPower:3,supplierPower:3},
+};
+function ffSlider(f){
+  return `<label style="display:flex;align-items:center;gap:.55rem;font-size:.82rem;color:#2E2114;">
+    <span style="flex:1;">${f.label}</span>
+    <input type="range" id="ff_${f.id}" min="1" max="5" step="1" value="${FF[f.id]}" style="flex:0 0 120px;accent-color:#BA8759;"
+      oninput="FF['${f.id}']=+this.value;document.getElementById('ff_${f.id}v').textContent=this.value;drawForces()">
+    <b id="ff_${f.id}v" style="flex:0 0 16px;text-align:right;font-family:JetBrains Mono,monospace;color:#8A5F36;">${FF[f.id]}</b>
+  </label>`;
+}
+function buildFF(){
+  const host=document.getElementById('ff-sliders'); if(!host||host.dataset.done)return;
+  host.innerHTML='<div style="font-family:JetBrains Mono,monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--deer-deep);margin-bottom:.2rem;">Rate each force: 1 weak &rarr; 5 strong</div>'+FORCES.map(ffSlider).join('');
+  host.dataset.done=1;
+}
+function analyzeForces(f){
+  const vals=FORCES.map(x=>f[x.id]);
+  const avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const attractiveness=100*(1-(avg-1)/4);
+  let verdict,color;
+  if(avg<=2){verdict='Very attractive';color='#3E8E5E';}
+  else if(avg<=3){verdict='Moderately attractive';color='#8A5F36';}
+  else if(avg<=4){verdict='Challenging';color='#B0712F';}
+  else {verdict='Hostile';color='#C0552F';}
+  return {avg,attractiveness,verdict,color};
+}
+const FF_SRC=`// Porter's Five Forces -> industry attractiveness
+function analyzeForces(f){              // each force rated 1..5
+  const vals = [f.rivalry, f.newEntrants, f.substitutes,
+                f.buyerPower, f.supplierPower];
+  const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+  // strong forces (high avg) mean low attractiveness
+  const attractiveness = 100 * (1 - (avg - 1) / 4);
+  return { avg, attractiveness };
+}`;
+function drawForces(){
+  buildFF();
+  const cv=document.getElementById('ffcanvas'); if(!cv)return;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,cx=W/2,cy=H/2-6,R=78;
+  ctx.clearRect(0,0,W,H);
+  const n=FORCES.length;
+  // grid rings
+  for(let ring=1;ring<=5;ring++){
+    ctx.strokeStyle=ring===5?'#D0BC9E':'#EFE3CF';ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){const a=-Math.PI/2+i*2*Math.PI/n;const r=R*ring/5;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();
+  }
+  // spokes + labels
+  ctx.fillStyle='#6A5742';ctx.font='9px JetBrains Mono';ctx.textAlign='center';
+  const short=['Rivalry','Entrants','Substitutes','Buyers','Suppliers'];
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+i*2*Math.PI/n;
+    ctx.strokeStyle='#E2D2BA';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.stroke();
+    const lx=cx+(R+16)*Math.cos(a),ly=cy+(R+16)*Math.sin(a);
+    ctx.fillText(short[i],lx,ly+3);
+  }
+  // data polygon
+  const an=analyzeForces(FF);
+  ctx.fillStyle=an.color+'33';ctx.strokeStyle=an.color;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i=0;i<=n;i++){const idx=i%n;const a=-Math.PI/2+idx*2*Math.PI/n;const r=R*FF[FORCES[idx].id]/5;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.closePath();ctx.fill();ctx.stroke();
+  // vertices
+  for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;const r=R*FF[FORCES[i].id]/5;ctx.fillStyle=an.color;ctx.beginPath();ctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),3.5,0,7);ctx.fill();}
+  document.getElementById('ff-out').innerHTML=
+    `avg pressure <strong>${an.avg.toFixed(2)}</strong>/5 &nbsp;&rarr;&nbsp; attractiveness <strong style="color:${an.color}">${an.attractiveness.toFixed(0)}/100</strong><br><span style="color:${an.color};font-weight:600;">${an.verdict}</span>`;
+}
+function loadIndustry(key){
+  const src=INDUSTRIES[key]; if(!src)return;
+  FF={...src};
+  FORCES.forEach(f=>{const el=document.getElementById('ff_'+f.id);if(el){el.value=FF[f.id];document.getElementById('ff_'+f.id+'v').textContent=FF[f.id];}});
+  drawForces();
+}
+
+/* ============== PROGRAM 2: PEOPLE-ORG-TECH CLASSIFIER ============== */
+const POT_FACTORS=[
+  {t:'Staff need training',dim:'people'},
+  {t:'Outdated server hardware',dim:'tech'},
+  {t:'Resistance to change',dim:'people'},
+  {t:'Tangled business process',dim:'org'},
+  {t:'Software bugs',dim:'tech'},
+  {t:'Office politics',dim:'org'},
+  {t:'Poor data quality',dim:'tech'},
+  {t:'Lack of mgmt support',dim:'people'},
+  {t:'Unclear company policy',dim:'org'},
+];
+let potCount={people:0,org:0,tech:0};
+const POT_LABEL={people:'People',org:'Organization',tech:'Technology'};
+const POT_COLOR={people:'#2C7A78',org:'#B0712F',tech:'#5B6FB0'};
+function buildPOT(){
+  const host=document.getElementById('pot-chips'); if(!host||host.dataset.done)return;
+  potCount={people:0,org:0,tech:0};
+  POT_FACTORS.forEach((f,i)=>{
+    const b=document.createElement('button');
+    b.className='run-btn';b.style.cssText='background:var(--cream-soft);color:var(--ink);font-size:.74rem;padding:.34rem .6rem;font-weight:500;';
+    b.textContent=f.t;b.dataset.done='0';
+    b.onclick=()=>{
+      if(b.dataset.done==='1')return;
+      b.dataset.done='1';
+      b.style.background=POT_COLOR[f.dim];b.style.color='#fff';
+      potCount[f.dim]++;
+      document.getElementById('pc-people').textContent=potCount.people;
+      document.getElementById('pc-org').textContent=potCount.org;
+      document.getElementById('pc-tech').textContent=potCount.tech;
+      document.getElementById('pot-out').innerHTML=`<span class="ok">&#10003;</span> "${f.t}" &rarr; <span style="color:${POT_COLOR[f.dim]};font-weight:700;">${POT_LABEL[f.dim]}</span> dimension`;
+    };
+    host.appendChild(b);
+  });
+  host.dataset.done=1;
+}
+
+/* ============== PROGRAM 3: RELATIONAL QUERY VISUALIZER ============== */
+const PARTS=[
+  {id:137,name:'Door latch',price:22.00,supplier:'CBM Inc.',qty:12},
+  {id:145,name:'Side mirror',price:12.00,supplier:'Empire Auto',qty:18},
+  {id:150,name:'Door molding',price:6.00,supplier:'CBM Inc.',qty:25},
+  {id:152,name:'Door lock',price:31.00,supplier:'Empire Auto',qty:9},
+  {id:155,name:'Compressor',price:54.00,supplier:'Ace Parts',qty:5},
+  {id:178,name:'Door handle',price:10.00,supplier:'Ace Parts',qty:30},
+];
+let qThreshold=20;
+function qRenderRows(rows){
+  let h='<tr><th>ID</th><th>Part</th><th>Price</th><th>Supplier</th><th>Qty</th></tr>';
+  rows.forEach(r=>{h+=`<tr><td class="mono">${r.id}</td><td>${r.name}</td><td class="mono">$${r.price.toFixed(2)}</td><td>${r.supplier}</td><td class="mono">${r.qty}</td></tr>`;});
+  return h;
+}
+function qMode(mode){
+  const sql=document.getElementById('q-sql'), tbl=document.getElementById('q-table'),
+        ctrl=document.getElementById('q-control'), note=document.getElementById('q-note');
+  if(!tbl)return;
+  if(mode==='all'){
+    ctrl.innerHTML='';
+    sql.textContent='SELECT * FROM part;';
+    tbl.innerHTML=qRenderRows(PARTS);
+    note.innerHTML=`Returned all <strong>${PARTS.length}</strong> rows. Each row is a record; each column an attribute of the PART entity.`;
+  } else if(mode==='where'){
+    ctrl.innerHTML=`<label style="font-size:.82rem;color:var(--ink);">price &lt; $<b id="qtv" style="color:var(--c-people);font-family:JetBrains Mono,monospace;">${qThreshold}</b>
+      <input type="range" id="qt" min="5" max="60" step="1" value="${qThreshold}" style="width:160px;accent-color:#2C7A78;vertical-align:middle;"></label>`;
+    const run=()=>{
+      const rows=PARTS.filter(r=>r.price<qThreshold);
+      sql.textContent=`SELECT * FROM part WHERE price < ${qThreshold};`;
+      tbl.innerHTML=qRenderRows(rows);
+      note.innerHTML=`The <strong>WHERE</strong> clause kept <strong>${rows.length}</strong> of ${PARTS.length} rows whose price is below $${qThreshold}.`;
+    };
+    const slider=document.getElementById('qt');
+    slider.addEventListener('input',function(){qThreshold=+this.value;document.getElementById('qtv').textContent=qThreshold;run();});
+    run();
+  } else if(mode==='group'){
+    ctrl.innerHTML='';
+    sql.textContent='SELECT supplier, COUNT(*), AVG(price), SUM(qty)\\n  FROM part GROUP BY supplier;';
+    const g={};
+    PARTS.forEach(r=>{(g[r.supplier]=g[r.supplier]||[]).push(r);});
+    let h='<tr><th>Supplier</th><th>Count</th><th>Avg price</th><th>Total qty</th></tr>';
+    Object.entries(g).forEach(([s,rs])=>{
+      const avg=rs.reduce((a,b)=>a+b.price,0)/rs.length;
+      const tot=rs.reduce((a,b)=>a+b.qty,0);
+      h+=`<tr><td>${s}</td><td class="mono">${rs.length}</td><td class="mono">$${avg.toFixed(2)}</td><td class="mono">${tot}</td></tr>`;
+    });
+    tbl.innerHTML=h;
+    note.innerHTML=`<strong>GROUP BY</strong> collapses the rows into one summary row per supplier &mdash; the foundation of every report and dashboard.`;
+  }
+}
+
+/* ====================== NAVIGATION ENGINE ====================== */
+setCode('ffcode', FF_SRC);
+const deck=document.getElementById('deck');
+const allSlides=Array.from(document.querySelectorAll('.slide'));
+const total=allSlides.length;
+let idx=0;
+const dotsWrap=document.getElementById('dots');
+allSlides.forEach((_,i)=>{const b=document.createElement('button');b.className='dot'+(i===0?' on':'');b.setAttribute('aria-label','Slide '+(i+1));b.onclick=()=>go(i);dotsWrap.appendChild(b);});
+const dots=Array.from(document.querySelectorAll('.dot'));
+const bar=document.getElementById('bar'),counter=document.getElementById('counter');
+const prevBtn=document.getElementById('prev'),nextBtn=document.getElementById('next');
+const inited={};
+function go(n){
+  idx=Math.max(0,Math.min(total-1,n));
+  allSlides.forEach((s,i)=>s.classList.toggle('active',i===idx));
+  dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+  bar.style.width=((idx+1)/total*100)+'%';
+  counter.textContent=String(idx+1).padStart(2,'0')+' / '+String(total).padStart(2,'0');
+  prevBtn.disabled=idx===0;nextBtn.disabled=idx===total-1;
+  const active=allSlides[idx];
+  if(!inited[idx]){
+    if(active.querySelector('#ff-sliders')){buildFF();drawForces();}
+    if(active.querySelector('#pot-chips')){buildPOT();}
+    if(active.querySelector('#q-table')){qMode('all');}
+    inited[idx]=1;
+  }
+}
+prevBtn.onclick=()=>go(idx-1);nextBtn.onclick=()=>go(idx+1);
+document.addEventListener('keydown',e=>{
+  const t=e.target, onCtl = t && (t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'||t.tagName==='BUTTON');
+  if(onCtl) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(idx+1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1);}
+  else if(e.key==='Home')go(0); else if(e.key==='End')go(total-1);
+  else if(e.key===' '){e.preventDefault();go(idx+1);}
+});
+let tx=0,ty=0,swipeOK=true;
+function onControl(t){return t && t.closest && t.closest('input,button,select,textarea,a,canvas,.demo-head');}
+deck.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;swipeOK=!onControl(e.target);},{passive:true});
+deck.addEventListener('touchend',e=>{
+  if(!swipeOK)return;
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.8) go(idx+(dx<0?1:-1));
+},{passive:true});
+go(0);
+</script>
+</body>
+</html>
